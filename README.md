@@ -68,6 +68,7 @@ A comprehensive, feature-rich e-commerce platform built with Django, featuring c
    - `STRIPE_PUBLISHABLE_KEY`
    - `STRIPE_API_KEY`
    - `STRIPE_WEBHOOK_SECRET`
+   - `DJANGO_SECRET_KEY` (required when `DJANGO_DEBUG` is not `True`)
 
    Example (Windows PowerShell):
 

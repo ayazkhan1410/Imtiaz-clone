@@ -176,6 +176,9 @@ def update_order_payment_status(order, status):
 @csrf_exempt
 def stripe_webhook(request):
     endpoint_secret = settings.STRIPE_WEBHOOK_SECRET
+    if not endpoint_secret:
+        # An empty secret would let anyone sign a fake payment event
+        return JsonResponse({"error": "Webhook is not configured"}, status=503)
     payload = request.body
     sig_header = request.META.get('HTTP_STRIPE_SIGNATURE', '')
 
@@ -189,7 +192,6 @@ def stripe_webhook(request):
         payment_intent = event["data"]["object"]
         order_id = payment_intent.get("metadata", {}).get("order_id")  # Assuming you store `order_id` in metadata
         if order_id:
-            from  imtiaz.models import Order  # Import your order model
             try:
                 order = Order.objects.get(id=order_id)
                 update_order_payment_status(order, "succeeded")
@@ -200,7 +202,6 @@ def stripe_webhook(request):
         payment_intent = event["data"]["object"]
         order_id = payment_intent.get("metadata", {}).get("order_id")
         if order_id:
-            from models import Order
             try:
                 order = Order.objects.get(id=order_id)
                 update_order_payment_status(order, "failed")
